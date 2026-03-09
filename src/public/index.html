@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>流花溪 RSS 阅读器</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 登录页面 -->
+    <div id="login-page" class="page">
+      <div class="container">
+        <div class="logo">
+          <h1>🌸 流花溪</h1>
+          <p>RSS 阅读器</p>
+        </div>
+        <div class="auth-form">
+          <div class="form-group">
+            <input type="text" id="login-username" placeholder="用户名" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <input type="password" id="login-password" placeholder="密码" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary" onclick="login()">登录</button>
+          <p class="switch-form">
+            还没有账号？<a href="#" onclick="showRegister()">立即注册</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 注册页面 -->
+    <div id="register-page" class="page" style="display: none;">
+      <div class="container">
+        <div class="logo">
+          <h1>🌸 流花溪</h1>
+          <p>RSS 阅读器 - 注册</p>
+        </div>
+        <div class="auth-form">
+          <div class="form-group">
+            <input type="text" id="register-username" placeholder="用户名（3-20个字符）" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <input type="password" id="register-password" placeholder="密码（至少6个字符）" autocomplete="new-password">
+          </div>
+          <button class="btn btn-primary" onclick="register()">注册</button>
+          <p class="switch-form">
+            已有账号？<a href="#" onclick="showLogin()">立即登录</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="main-page" class="page" style="display: none;">
+      <header class="header">
+        <div class="header-left">
+          <h2>🌸 流花溪</h2>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline btn-small" onclick="showSettings()">设置</button>
+          <label class="translate-toggle">
+            <input type="checkbox" id="translate-switch" onchange="toggleTranslate()">
+            <span>自动翻译</span>
+          </label>
+          <button class="btn btn-outline" onclick="logout()">退出</button>
+        </div>
+      </header>
+
+      <div class="main-content">
+        <!-- 侧边栏 - 订阅列表 -->
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <h3>订阅源 <span id="feed-count" style="font-size: 12px; color: var(--text-secondary); font-weight: normal;"></span></h3>
+            <div class="sidebar-header-actions">
+              <button class="btn btn-small" style="color: #e74c3c;" onclick="deleteAllFeeds()">清空</button>
+              <button class="btn btn-small" onclick="showAddFeed()">+ 添加</button>
+            </div>
+          </div>
+          <div class="feeds-list" id="feeds-list">
+            <div class="loading">加载中...</div>
+          </div>
+          <div class="sidebar-footer">
+            <button class="btn btn-outline btn-small" onclick="showImportOPML()">导入 OPML</button>
+          </div>
+        </aside>
+
+        <!-- 主内容区 - 文章列表 -->
+        <main class="content">
+          <div class="content-header">
+            <h3 id="content-title">全部文章</h3>
+            <div class="content-header-actions">
+              <button class="btn btn-small" onclick="markAllAsRead()">全部已读</button>
+              <button class="btn btn-small" onclick="refreshArticles()">刷新</button>
+            </div>
+          </div>
+          <div class="articles-list" id="articles-list">
+            <div class="loading">加载文章中...</div>
+          </div>
+        </main>
+
+        <!-- 文章详情模态框 -->
+        <div class="modal" id="article-modal" style="display: none;">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 id="article-title">文章标题</h3>
+              <button class="close" onclick="closeArticle()">&times;</button>
+            </div>
+            <div class="modal-body" id="article-content">
+              文章内容
+            </div>
+            <div class="modal-footer">
+              <a href="#" id="article-link" target="_blank" class="btn btn-outline">查看原文</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 添加订阅模态框 -->
+        <div class="modal" id="feed-modal" style="display: none;">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>添加订阅</h3>
+              <button class="close" onclick="closeFeedModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <input type="text" id="feed-url" placeholder="输入 RSS 地址，例如：https://example.com/feed.xml">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" onclick="addFeed()">添加</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPML导入模态框 -->
+        <div class="modal" id="opml-modal" style="display: none;">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>导入 OPML</h3>
+              <button class="close" onclick="closeOPMLModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <input type="file" id="opml-file" accept=".opml,.xml">
+              </div>
+              <p class="hint">选择 OPML 文件批量导入订阅源</p>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" onclick="importOPML()">导入</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设置模态框 -->
+        <div class="modal" id="settings-modal" style="display: none;">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>设置</h3>
+              <button class="close" onclick="closeSettingsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <label>翻译服务</label>
+                <select id="translate-service" onchange="onServiceChange()">
+                  <option value="google">Google 翻译（免费）</option>
+                  <option value="openai">OpenAI (GPT)</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="qwen">阿里千问 (Qwen)</option>
+                </select>
+              </div>
+              <div class="form-group" id="api-key-group" style="display: none;">
+                <label>API Key</label>
+                <input type="password" id="api-key" placeholder="输入 API Key">
+                <p class="hint" id="api-hint"></p>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" onclick="saveSettings()">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js?v=17"></script>
+</body>
+</html>

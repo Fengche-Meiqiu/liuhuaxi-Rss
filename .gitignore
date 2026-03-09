@@ -1,0 +1,32 @@
+# 依赖目录
+node_modules/
+
+# 环境变量文件（包含敏感信息）
+.env
+.env.local
+.env.*.local
+
+# 数据库文件（本地数据不需要上传）
+src/data/*.db
+src/data/*.db~
+
+# 日志文件
+logs/
+*.log
+npm-debug.log*
+
+# 临时文件
+.DS_Store
+Thumbs.db
+
+# IDE 配置
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 测试文件
+coverage/
+
+# Docker 相关（可选）
+.dockerignore
